@@ -280,26 +280,29 @@ function findItem(id){
 
 /* ================== РЕНДЕР СМЕТЫ ================== */
 function calcLine(it){
+  if (!it) return 0; // Защита
   const c = CART[it.id] || {};
   const qty = parseFloat(c.qty) || 0;
   if(qty <= 0) return 0;
   
   return qty * it.price;
 }
-
 function renderCart(){
   const lines = [];
   let total = 0;
   PRICES.forEach(g => g.items.forEach(it => {
-      const sum = calcLine(it);
+    if (!it) return; // Защита от пустых строк
+    
+    const sum = calcLine(it);
     if(sum > 0){
       const c = CART[it.id];
       const qty = parseFloat(c.qty) || 0;
-      const qtyStr = Number.isInteger(qty) ? qty : qty.toFixed(1);
       
+      // Красиво форматируем количество (если 2.5, так и напишет)
+      const qtyStr = Number.isInteger(qty) ? qty : qty.toFixed(1);
       const qtyText = `${qtyStr} ${it.unit}`;
-      lines.push(it.name);
-      lines.push(`   ${qtyText} × ${fmt(it.price)} ₽ = ${fmt(sum)} ₽`);
+      
+      lines.push({it, sum, qtyText});
       total += sum;
     }
   }));
