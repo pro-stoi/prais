@@ -1,5 +1,5 @@
 /* ================== НАСТРОЙКИ ПО УМОЛЧАНИЮ ================== */
-const GH_DEFAULT_REPO   = "pro-stoi/ваш-репозиторий"; // <-- ЗАМЕНИТЕ НА ВАШЕ (owner/repo)
+const GH_DEFAULT_REPO = "pro-stoi/prais";
 const GH_DEFAULT_BRANCH = "main";
 const GH_FILE_PATH      = "data/prices.json";
 const AUTOSAVE_DEBOUNCE_MS = 2000; 
