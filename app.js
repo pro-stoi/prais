@@ -172,18 +172,26 @@ async function loadPricesFromGithub(){
   const conf = getGhConf();
   if(!conf.repo){ return; }
   try{
-    // Загружаем напрямую из raw, чтобы не зависеть от кэша
+    // Загружаем напрямую из raw, чтобы не зависеть от кэша GitHub Pages
+    // Добавляем случайный параметр t=..., чтобы браузер не брал файл из своего кэша
     const url = `https://raw.githubusercontent.com/${conf.repo}/${encodeURIComponent(conf.branch)}/${GH_FILE_PATH}?t=${Date.now()}`;
     const res = await fetch(url, {cache:"no-store"});
+    
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     
     const data = await res.json();
-    PRICES = data;
-    savePricesToCache();
-    lastSavedJson = JSON.stringify(PRICES, null, 2);
     
-    renderPrices(); renderCart();
-    setSaveState("ok", "Цены загружены из GitHub ✓");
+    // Проверка, что данные не пустые
+    if (data && data.length > 0) {
+      PRICES = data;
+      savePricesToCache();
+      lastSavedJson = JSON.stringify(PRICES, null, 2);
+      
+      renderPrices(); renderCart();
+      setSaveState("ok", "Цены загружены из GitHub ✓");
+    } else {
+      console.warn("Файл на GitHub пуст, используем локальный кэш.");
+    }
   }catch(e){
     console.warn(e);
     if(!PRICES.length) {
