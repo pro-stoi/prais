@@ -1,11 +1,11 @@
 /* ================== НАСТРОЙКИ ПО УМОЛЧАНИЮ ================== */
-const GH_DEFAULT_REPO   = "pro-stoi/prais"; // Укажите ваш репозиторий
+const GH_DEFAULT_REPO   = "pro-stoi/prais"; 
 const GH_DEFAULT_BRANCH = "main";
 const GH_FILE_PATH      = "data/prices.json";
 const AUTOSAVE_DEBOUNCE_MS = 2000; 
 
 /* ================== КОНСТАНТЫ ХРАНИЛИЩА ================== */
-const LS_PRICES_CACHE = "elcalc.prices.cache.v5";
+const LS_PRICES_CACHE = "elcalc.prices.cache.v6";
 const LS_CART         = "elcalc.cart.v1";
 const LS_GH           = "elcalc.github.settings.v1";
 const LS_OPEN_GROUPS  = "elcalc.groups.open.v1";
@@ -54,6 +54,13 @@ function toast(msg){
   const t = $("#toast");
   t.textContent = msg; t.classList.add("show");
   clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 1800);
+}
+
+// Вспомогательная функция: проверяем, нужно ли вводить длину
+function isLinearUnit(unit) {
+  if(!unit) return false;
+  const u = String(unit).toLowerCase();
+  return u.includes("м") || u.includes("m"); 
 }
 
 /* ================== АВТОСОХРАНЕНИЕ В GITHUB ================== */
@@ -134,7 +141,6 @@ async function ghGetFile(conf){
   const data = await res.json();
   return { content: b64DecodeUtf8(data.content), sha: data.sha };
 }
-
 async function ghPutFile(conf, contentStr, sha){
   const url = `https://api.github.com/repos/${conf.repo}/contents/${GH_FILE_PATH}`;
   const body = {
@@ -207,7 +213,7 @@ function renderPriceRow(it){
   const c = CART[it.id] || {};
   const qty = c.qty ?? 0;
   const len = c.len ?? "";
-  const isLine = (it.unit === "пог. м" || it.unit === "м²");
+  const isLine = isLinearUnit(it.unit);
   
   return `
     <div class="row" data-id="${it.id}">
@@ -219,10 +225,10 @@ function renderPriceRow(it){
       </div>
       
       <div>
-        <label>Ед.</label>
-        <input type="text" class="len" value="${isLine ? len : ''}" placeholder="${it.unit}" 
-          ${isLine ? 'style="border-color:#2563eb;" title="Введите длину"' : 'disabled style="background:#f5f6f8;text-align:center;color:#6b7280"'} 
-          ${isLine ? 'onfocus="this.select()"' : ''}>
+        ${isLine 
+          ? `<label>Длина</label><input type="number" min="0" step="0.1" class="len" value="${len}" placeholder="0" onfocus="this.select()" style="border-color:#2563eb;">` 
+          : `<label>Ед.</label><input type="text" class="len" value="${it.unit}" disabled style="background:#f5f6f8;text-align:center;color:#6b7280;border-color:transparent;">`
+        }
       </div>
       
       <div>
@@ -253,7 +259,7 @@ function bindPriceRows(){
     const qtyI = row.querySelector(".qty");
     const lenI = row.querySelector(".len");
     const priceI = row.querySelector(".price");
-    const isLine = (it.unit === "пог. м" || it.unit === "м²");
+    const isLine = isLinearUnit(it.unit);
 
     qtyI.addEventListener("input", () => {
       CART[id] = {...(CART[id]||{}), qty: +qtyI.value || 0};
@@ -288,8 +294,10 @@ function calcLine(it){
   const c = CART[it.id] || {};
   const qty = +c.qty || 0;
   if(qty <= 0) return 0;
-  const isLine = (it.unit === "пог. м" || it.unit === "м²");
+  
+  const isLine = isLinearUnit(it.unit);
   const len = isLine ? (+c.len || 0) : 1;
+  
   if(isLine && len <= 0) return 0;
   return qty * len * it.price;
 }
@@ -301,9 +309,10 @@ function renderCart(){
     const sum = calcLine(it);
     if(sum > 0){
       const c = CART[it.id];
-      const isLine = (it.unit === "пог. м" || it.unit === "м²");
+      const isLine = isLinearUnit(it.unit);
       const qty = c.qty;
       const len = isLine ? c.len : null;
+      
       const qtyText = isLine ? `${qty} × ${len} ${it.unit}` : `${qty} ${it.unit}`;
       lines.push({it, sum, qtyText});
       total += sum;
@@ -364,7 +373,7 @@ function buildText(){
     const sum = calcLine(it);
     if(sum > 0){
       const c = CART[it.id];
-      const isLine = (it.unit === "пог. м" || it.unit === "м²");
+      const isLine = isLinearUnit(it.unit);
       const qty = isLine ? `${c.qty} × ${c.len} ${it.unit}` : `${c.qty} ${it.unit}`;
       lines.push(it.name);
       lines.push(`   ${qty} × ${fmt(it.price)} ₽ = ${fmt(sum)} ₽`);
@@ -403,7 +412,6 @@ fillGhInputs();
 renderPrices();
 renderCart();
 
-// Пытаемся загрузить данные при старте
 (async () => {
   const conf = getGhConf();
   if(conf.repo){
