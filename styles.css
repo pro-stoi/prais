@@ -9,8 +9,38 @@ header{background:var(--card);border-bottom:1px solid var(--line);padding:14px 1
 header h1{margin:0;font-size:18px}
 header .sub{color:var(--muted);font-size:12px;margin-top:2px}
 header code, .muted code{background:#eef2ff;padding:0 4px;border-radius:4px}
-.wrap{max-width:1200px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 380px;gap:18px}
+
+.wrap{max-width:1200px;margin:0 auto;padding:18px;display:grid;grid-template-columns:1fr 380px;gap:18px; align-items: start;}
 @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+
+/* Десктопная фиксация сайдбара */
+@media(min-width:901px){
+  .sidebar-col {
+    position: sticky;
+    top: 80px; /* Отступ под шапку */
+    height: calc(100vh - 100px); /* Занимает высоту экрана минус отступы */
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden; /* Скрываем вылезающие края */
+  }
+  .cart-list {
+    flex-grow: 1;
+    overflow-y: auto; /* Внутренний скролл для сметы */
+    margin-bottom: 10px;
+  }
+  .total-sticky {
+    background: var(--card);
+    padding-top: 10px;
+    border-top: 2px solid var(--line);
+    margin-top: auto;
+  }
+}
+
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
 .card h2{margin:0 0 10px;font-size:15px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
@@ -32,20 +62,27 @@ details.group>summary::after{content:"▸";color:var(--muted);transition:transfo
 details.group[open]>summary::after{transform:rotate(90deg)}
 details.group .body{padding:6px 14px 10px}
 
-.row{display:grid;grid-template-columns:1fr 110px 90px 110px 34px;gap:8px;align-items:end;margin-bottom:8px}
-@media(max-width:640px){.row{grid-template-columns:1fr 90px 80px 1fr 34px}}
+/* Строки прайса */
+.row{display:grid;grid-template-columns:1fr 100px 60px 100px 34px;gap:8px;align-items:end;margin-bottom:8px}
+@media(max-width:640px){
+  .row{grid-template-columns:1fr 75px 50px 80px 30px; gap: 4px;}
+  .row .name { font-size: 12px; }
+}
 .row .name{font-size:13px;padding-bottom:7px}
 .row .sum{font-weight:600;text-align:right;padding-bottom:7px;white-space:nowrap}
 .search{margin-bottom:12px}
+
+/* Смета */
 .cart-line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .cart-line .qty{color:var(--muted);font-size:12px}
 .cart-line .price{font-weight:600;white-space:nowrap}
 .cart-line button{border:none;background:transparent;color:var(--danger);padding:0 4px;font-size:16px;line-height:1}
-.total{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:2px solid var(--line)}
+.total{display:flex;justify-content:space-between;align-items:baseline;}
 .total b{font-size:22px}
+
 .muted{color:var(--muted);font-size:12px}
 .empty{color:var(--muted);font-size:13px;padding:10px 0}
-.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;font-size:13px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;font-size:13px; z-index: 9999;}
 .toast.show{opacity:.95}
 .price-edit{width:100%}
 details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px}
