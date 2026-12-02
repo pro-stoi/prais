@@ -9,7 +9,7 @@
 <body>
 <header>
   <h1>Калькулятор электромонтажных работ</h1>
-  <div class="sub">Цены хранятся в <code>data/prices.json</code> репозитория. Изменения сохраняются через GitHub API.</div>
+  <div class="sub">Цены сохраняются автоматически в <code>data/prices.json</code> репозитория.</div>
 </header>
 
 <div class="wrap">
@@ -19,8 +19,6 @@
       <div class="toolbar">
         <input class="search" id="search" placeholder="Поиск по названию…" style="max-width:320px">
         <button id="btnTogglePrices">Показать/скрыть цены</button>
-        <button class="primary" id="btnSaveGithub">Сохранить в GitHub</button>
-        <button class="danger" id="btnResetPrices">Сбросить цены</button>
       </div>
       <div id="priceList"></div>
     </div>
@@ -36,10 +34,12 @@
         <button id="btnPrint">Печать / PDF</button>
         <button class="danger" id="btnClearCart">Очистить</button>
       </div>
-      <details open>
-        <summary>GitHub: доступ и данные</summary>
+
+      <!-- Скрытые настройки доступа к репозиторию (свёрнуто по умолчанию) -->
+      <details id="ghBox" style="margin-top:10px">
+        <summary>Доступ к сохранению (нужен один раз)</summary>
         <div class="settings-grid" style="margin-top:8px">
-          <div>
+          <div style="grid-column:1/-1">
             <label>Репозиторий (owner/repo)</label>
             <input id="ghRepo" placeholder="user/electric-calc">
           </div>
@@ -47,22 +47,23 @@
             <label>Ветка</label>
             <input id="ghBranch" placeholder="main" value="main">
           </div>
-          <div style="grid-column:1/-1">
-            <label>Fine-grained token (Contents: Read and write)</label>
+          <div>
+            <label>Токен (Contents: Read and write)</label>
             <input id="ghToken" type="password" placeholder="github_pat_…">
           </div>
-          <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap">
-            <button class="ok" id="btnSaveGhSettings">Сохранить настройки</button>
-            <button id="btnLoadGithub">Загрузить цены из GitHub</button>
-            <span class="muted" id="ghStatus" style="align-self:center"></span>
+          <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="ok" id="btnSaveGhSettings">Сохранить доступ</button>
+            <button id="btnLoadGithub">Загрузить цены</button>
+            <span class="muted" id="ghStatus"></span>
           </div>
         </div>
         <p class="muted" style="margin:10px 0 0">
-          Токен хранится только в localStorage этого браузера. Не публикуйте его.
-          Путь к файлу цен: <code>data/prices.json</code>.
+          Токен хранится только в этом браузере. Цены после правки сохраняются в
+          <code>data/prices.json</code> автоматически (через несколько секунд).
         </p>
       </details>
-      <details>
+
+      <details style="margin-top:6px">
         <summary>Экспорт / импорт файлов</summary>
         <div class="settings-grid" style="margin-top:8px">
           <div><label>Экспорт цен (JSON)</label><button id="btnExportPrices">Скачать цены</button></div>
