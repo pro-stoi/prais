@@ -212,8 +212,6 @@ function renderPrices(){
 function renderPriceRow(it){
   const c = CART[it.id] || {};
   const qty = c.qty ?? 0;
-  const len = c.len ?? "";
-  const isLine = isLinearUnit(it.unit);
   
   return `
     <div class="row" data-id="${it.id}">
@@ -225,10 +223,8 @@ function renderPriceRow(it){
       </div>
       
       <div>
-        ${isLine 
-          ? `<label>Длина</label><input type="number" min="0" step="0.1" class="len" value="${len}" placeholder="0" onfocus="this.select()" style="border-color:#2563eb;">` 
-          : `<label>Ед.</label><input type="text" class="len" value="${it.unit}" disabled style="background:#f5f6f8;text-align:center;color:#6b7280;border-color:transparent;">`
-        }
+        <label>Ед.</label>
+        <input type="text" value="${it.unit}" disabled style="background:#f5f6f8;text-align:center;color:#6b7280;border-color:transparent; font-weight:600;">
       </div>
       
       <div>
@@ -257,23 +253,13 @@ function bindPriceRows(){
     if (!it) return;
     
     const qtyI = row.querySelector(".qty");
-    const lenI = row.querySelector(".len");
     const priceI = row.querySelector(".price");
-    const isLine = isLinearUnit(it.unit);
 
     qtyI.addEventListener("input", () => {
       CART[id] = {...(CART[id]||{}), qty: +qtyI.value || 0};
       if(!CART[id].qty) delete CART[id].qty;
       saveCart(); renderCart();
     });
-
-    if(isLine){
-      lenI.addEventListener("input", () => {
-        CART[id] = {...(CART[id]||{}), len: lenI.value === "" ? undefined : +lenI.value};
-        if(CART[id].len === undefined) delete CART[id].len;
-        saveCart(); renderCart();
-      });
-    }
     
     priceI.addEventListener("input", () => {
       it.price = +priceI.value || 0;
@@ -295,11 +281,7 @@ function calcLine(it){
   const qty = +c.qty || 0;
   if(qty <= 0) return 0;
   
-  const isLine = isLinearUnit(it.unit);
-  const len = isLine ? (+c.len || 0) : 1;
-  
-  if(isLine && len <= 0) return 0;
-  return qty * len * it.price;
+  return qty * it.price;
 }
 
 function renderCart(){
@@ -309,12 +291,9 @@ function renderCart(){
     const sum = calcLine(it);
     if(sum > 0){
       const c = CART[it.id];
-      const isLine = isLinearUnit(it.unit);
-      const qty = c.qty;
-      const len = isLine ? c.len : null;
-      
-      const qtyText = isLine ? `${qty} × ${len} ${it.unit}` : `${qty} ${it.unit}`;
-      lines.push({it, sum, qtyText});
+      const qty = `${c.qty} ${it.unit}`;
+      lines.push(it.name);
+      lines.push(`   ${qty} × ${fmt(it.price)} ₽ = ${fmt(sum)} ₽`);
       total += sum;
     }
   }));
