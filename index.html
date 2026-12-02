@@ -9,11 +9,13 @@
 <body>
 <header>
   <h1>Калькулятор электромонтажных работ</h1>
-  <div class="sub">Цены сохраняются автоматически в <code>data/prices.json</code> репозитория.</div>
+  <div class="sub">Цены сохраняются автоматически в <code>data/prices.json</code> репозитория.
+    <div id="autosaveNote" class="save-state"></div>
+  </div>
 </header>
 
 <div class="wrap">
-  <div>
+  <div class="main-col">
     <div class="card">
       <h2>Прайс-лист</h2>
       <div class="toolbar">
@@ -24,20 +26,22 @@
     </div>
   </div>
 
-  <div>
-    <div class="card" style="position:sticky;top:80px">
+  <div class="sidebar-col">
+    <div class="card sidebar-card">
       <h2>Смета</h2>
-      <div id="cart"></div>
-      <div class="total"><span>Итого</span><b id="total">0 ₽</b></div>
-      <div class="toolbar" style="margin-top:12px">
-        <button class="primary" id="btnCopy">Скопировать</button>
-        <button id="btnPrint">Печать / PDF</button>
-        <button class="danger" id="btnClearCart">Очистить</button>
+      <div id="cart" class="cart-list"></div>
+      
+      <div class="total-sticky">
+        <div class="total"><span>Итого</span><b id="total">0 ₽</b></div>
+        <div class="toolbar" style="margin-top:10px; margin-bottom:0;">
+          <button class="primary" id="btnCopy">Скопировать</button>
+          <button id="btnPrint">Печать / PDF</button>
+          <button class="danger" id="btnClearCart">Очистить</button>
+        </div>
       </div>
 
-      <!-- Скрытые настройки доступа к репозиторию (свёрнуто по умолчанию) -->
-      <details id="ghBox" style="margin-top:10px">
-        <summary>Доступ к сохранению (нужен один раз)</summary>
+      <details id="ghBox" style="margin-top:15px">
+        <summary>Доступ к сохранению (настройки)</summary>
         <div class="settings-grid" style="margin-top:8px">
           <div style="grid-column:1/-1">
             <label>Репозиторий (owner/repo)</label>
@@ -54,22 +58,7 @@
           <div style="grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <button class="ok" id="btnSaveGhSettings">Сохранить доступ</button>
             <button id="btnLoadGithub">Загрузить цены</button>
-            <span class="muted" id="ghStatus"></span>
           </div>
-        </div>
-        <p class="muted" style="margin:10px 0 0">
-          Токен хранится только в этом браузере. Цены после правки сохраняются в
-          <code>data/prices.json</code> автоматически (через несколько секунд).
-        </p>
-      </details>
-
-      <details style="margin-top:6px">
-        <summary>Экспорт / импорт файлов</summary>
-        <div class="settings-grid" style="margin-top:8px">
-          <div><label>Экспорт цен (JSON)</label><button id="btnExportPrices">Скачать цены</button></div>
-          <div><label>Импорт цен (JSON)</label><input type="file" id="filePrices" accept=".json"></div>
-          <div><label>Экспорт сметы (JSON)</label><button id="btnExportCart">Скачать смету</button></div>
-          <div><label>Импорт сметы (JSON)</label><input type="file" id="fileCart" accept=".json"></div>
         </div>
       </details>
     </div>
