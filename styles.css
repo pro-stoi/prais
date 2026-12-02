@@ -23,11 +23,19 @@ button.ok{color:var(--ok);border-color:#bfe3c8}
 input,select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
 input[type=number]{text-align:right}
 label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+
+/* Группы-аккордеоны */
+details.group{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+details.group>summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:600;font-size:14px;display:flex;align-items:center;justify-content:space-between;background:#fafbfc}
+details.group>summary::-webkit-details-marker{display:none}
+details.group>summary::after{content:"▸";color:var(--muted);transition:transform .15s;display:inline-block}
+details.group[open]>summary::after{transform:rotate(90deg)}
+details.group .body{padding:6px 14px 10px}
+
 .row{display:grid;grid-template-columns:1fr 110px 90px 110px 34px;gap:8px;align-items:end;margin-bottom:8px}
 @media(max-width:640px){.row{grid-template-columns:1fr 90px 80px 1fr 34px}}
 .row .name{font-size:13px;padding-bottom:7px}
 .row .sum{font-weight:600;text-align:right;padding-bottom:7px;white-space:nowrap}
-.group-title{font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin:16px 0 8px;border-bottom:1px dashed var(--line);padding-bottom:4px}
 .search{margin-bottom:12px}
 .cart-line{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
 .cart-line .qty{color:var(--muted);font-size:12px}
@@ -44,3 +52,6 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:8px
 .settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:640px){.settings-grid{grid-template-columns:1fr}}
 .badge{display:inline-block;background:#eef2ff;color:#3730a3;border-radius:6px;padding:1px 6px;font-size:11px;margin-left:6px}
+.save-state{font-size:12px;color:var(--muted);min-height:1em;margin-top:4px}
+.save-state.ok{color:var(--ok)}
+.save-state.err{color:var(--danger)}
