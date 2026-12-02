@@ -63,9 +63,10 @@ details.group[open]>summary::after{transform:rotate(90deg)}
 details.group .body{padding:6px 14px 10px}
 
 /* Строки прайса */
-.row{display:grid;grid-template-columns:1fr 90px 90px 100px 34px;gap:8px;align-items:end;margin-bottom:8px}
+/* Строки прайса */
+.row{display:grid;grid-template-columns:1fr 80px 80px 100px 34px;gap:8px;align-items:end;margin-bottom:8px}
 @media(max-width:640px){
-  .row{grid-template-columns:1fr 65px 65px 80px 30px; gap: 4px;}
+  .row{grid-template-columns:1fr 60px 60px 75px 30px; gap: 4px;}
   .row .name { font-size: 12px; }
 }
 .row .name{font-size:13px;padding-bottom:7px}
