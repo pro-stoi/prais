@@ -211,7 +211,7 @@ function renderPrices(){
 
 function renderPriceRow(it){
   const c = CART[it.id] || {};
-  const qty = c.qty ?? 0;
+  const qty = c.qty || ""; // Если пусто, показываем пустую строку, а не 0
   
   return `
     <div class="row" data-id="${it.id}">
@@ -219,7 +219,7 @@ function renderPriceRow(it){
       
       <div>
         <label>Кол-во</label>
-        <input type="number" min="0" step="1" class="qty" value="${qty}" onfocus="this.select()">
+        <input type="number" min="0" step="0.1" class="qty" value="${qty}" placeholder="0" onfocus="this.select()">
       </div>
       
       <div>
@@ -256,9 +256,12 @@ function bindPriceRows(){
     const priceI = row.querySelector(".price");
 
     qtyI.addEventListener("input", () => {
-      CART[id] = {...(CART[id]||{}), qty: +qtyI.value || 0};
-      if(!CART[id].qty) delete CART[id].qty;
-      saveCart(); renderCart();
+      // Используем parseFloat, чтобы можно было вводить 2.5 метра
+      const val = parseFloat(qtyI.value) || 0;
+      CART[id] = {...(CART[id]||{}), qty: val};
+      if(val === 0) delete CART[id].qty;
+      saveCart(); 
+      renderCart();
     });
     
     priceI.addEventListener("input", () => {
@@ -278,7 +281,7 @@ function findItem(id){
 /* ================== РЕНДЕР СМЕТЫ ================== */
 function calcLine(it){
   const c = CART[it.id] || {};
-  const qty = +c.qty || 0;
+  const qty = parseFloat(c.qty) || 0;
   if(qty <= 0) return 0;
   
   return qty * it.price;
@@ -288,12 +291,15 @@ function renderCart(){
   const lines = [];
   let total = 0;
   PRICES.forEach(g => g.items.forEach(it => {
-    const sum = calcLine(it);
+      const sum = calcLine(it);
     if(sum > 0){
       const c = CART[it.id];
-      const qty = `${c.qty} ${it.unit}`;
+      const qty = parseFloat(c.qty) || 0;
+      const qtyStr = Number.isInteger(qty) ? qty : qty.toFixed(1);
+      
+      const qtyText = `${qtyStr} ${it.unit}`;
       lines.push(it.name);
-      lines.push(`   ${qty} × ${fmt(it.price)} ₽ = ${fmt(sum)} ₽`);
+      lines.push(`   ${qtyText} × ${fmt(it.price)} ₽ = ${fmt(sum)} ₽`);
       total += sum;
     }
   }));
