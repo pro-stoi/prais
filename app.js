@@ -1,11 +1,11 @@
 /* ================== НАСТРОЙКИ ПО УМОЛЧАНИЮ ================== */
-const GH_DEFAULT_REPO = "pro-stoi/prais";
+const GH_DEFAULT_REPO   = "pro-stoi/prais"; // Укажите ваш репозиторий
 const GH_DEFAULT_BRANCH = "main";
 const GH_FILE_PATH      = "data/prices.json";
 const AUTOSAVE_DEBOUNCE_MS = 2000; 
 
 /* ================== КОНСТАНТЫ ХРАНИЛИЩА ================== */
-const LS_PRICES_CACHE = "elcalc.prices.cache.v4";
+const LS_PRICES_CACHE = "elcalc.prices.cache.v5";
 const LS_CART         = "elcalc.cart.v1";
 const LS_GH           = "elcalc.github.settings.v1";
 const LS_OPEN_GROUPS  = "elcalc.groups.open.v1";
@@ -15,11 +15,6 @@ function loadGithubSettings(){
   try{ return JSON.parse(localStorage.getItem(LS_GH) || "{}"); }catch(e){ return {}; }
 }
 function saveGithubSettings(s){ localStorage.setItem(LS_GH, JSON.stringify(s)); }
-
-function applyPriceMap(map) {
-  // Теперь prices.json это массив групп, поэтому эта функция просто возвращает его
-  return map;
-}
 
 function loadPricesFromCache(){
   try{
@@ -31,7 +26,6 @@ function loadPricesFromCache(){
 function savePricesToCache(){
   localStorage.setItem(LS_PRICES_CACHE, JSON.stringify(PRICES));
 }
-
 function loadCart(){
   try{ return JSON.parse(localStorage.getItem(LS_CART) || "{}"); }catch(e){ return {}; }
 }
@@ -69,13 +63,8 @@ let lastSavedJson = "";
 
 function setSaveState(state, text){
   saveState = state;
-  let el = document.getElementById("autosaveNote");
-  if(!el){
-    el = document.createElement("div");
-    el.id = "autosaveNote";
-    el.className = "save-state";
-    document.querySelector("header .sub").after(el);
-  }
+  const el = document.getElementById("autosaveNote");
+  if(!el) return;
   el.textContent = text || "";
   el.className = "save-state" + (state === "ok" ? " ok" : state === "err" ? " err" : "");
 }
@@ -105,12 +94,9 @@ async function flushGithubSave(){
   try{
     let sha = null;
     try{
-      // Всегда получаем самый свежий SHA прямо перед записью
       const cur = await ghGetFile(conf);
       sha = cur ? cur.sha : null;
-    }catch(e){
-      console.log("Файл не найден или ошибка чтения, создаем новый.");
-    }
+    }catch(e){}
 
     await ghPutFile(conf, json, sha);
     lastSavedJson = json;
@@ -148,6 +134,7 @@ async function ghGetFile(conf){
   const data = await res.json();
   return { content: b64DecodeUtf8(data.content), sha: data.sha };
 }
+
 async function ghPutFile(conf, contentStr, sha){
   const url = `https://api.github.com/repos/${conf.repo}/contents/${GH_FILE_PATH}`;
   const body = {
@@ -172,31 +159,20 @@ async function loadPricesFromGithub(){
   const conf = getGhConf();
   if(!conf.repo){ return; }
   try{
-    // Загружаем напрямую из raw, чтобы не зависеть от кэша GitHub Pages
-    // Добавляем случайный параметр t=..., чтобы браузер не брал файл из своего кэша
     const url = `https://raw.githubusercontent.com/${conf.repo}/${encodeURIComponent(conf.branch)}/${GH_FILE_PATH}?t=${Date.now()}`;
     const res = await fetch(url, {cache:"no-store"});
-    
     if(!res.ok) throw new Error(`HTTP ${res.status}`);
     
     const data = await res.json();
-    
-    // Проверка, что данные не пустые
     if (data && data.length > 0) {
       PRICES = data;
       savePricesToCache();
       lastSavedJson = JSON.stringify(PRICES, null, 2);
-      
       renderPrices(); renderCart();
       setSaveState("ok", "Цены загружены из GitHub ✓");
-    } else {
-      console.warn("Файл на GitHub пуст, используем локальный кэш.");
     }
   }catch(e){
-    console.warn(e);
-    if(!PRICES.length) {
-      setSaveState("err", "Не удалось загрузить прайс. Проверьте интернет.");
-    }
+    console.warn("Не удалось загрузить", e);
   }
 }
 
@@ -232,14 +208,29 @@ function renderPriceRow(it){
   const qty = c.qty ?? 0;
   const len = c.len ?? "";
   const isLine = (it.unit === "пог. м" || it.unit === "м²");
-  const canAdd = qty > 0 && (!isLine || (len !== "" && +len > 0));
+  
   return `
     <div class="row" data-id="${it.id}">
-      <div class="name">${escapeHtml(it.name)} <span class="badge">${it.unit}</span></div>
-      <div><label>Кол-во</label><input type="number" min="0" step="1" class="qty" value="${qty}"></div>
-      <div><label>${isLine ? "Длина" : "—"}</label><input type="number" min="0" step="0.1" class="len" value="${len}" ${isLine ? "" : "disabled"}></div>
-      <div><label>Цена, ₽</label><input type="number" min="0" step="1" class="price price-edit" value="${it.price}"></div>
-      <div><button class="primary add" title="Учесть в смете" ${canAdd ? "" : "disabled"}>+</button></div>
+      <div class="name">${escapeHtml(it.name)}</div>
+      
+      <div>
+        <label>Кол-во</label>
+        <input type="number" min="0" step="1" class="qty" value="${qty}" onfocus="this.select()">
+      </div>
+      
+      <div>
+        <label>Ед.</label>
+        <input type="text" class="len" value="${isLine ? len : ''}" placeholder="${it.unit}" 
+          ${isLine ? 'style="border-color:#2563eb;" title="Введите длину"' : 'disabled style="background:#f5f6f8;text-align:center;color:#6b7280"'} 
+          ${isLine ? 'onfocus="this.select()"' : ''}>
+      </div>
+      
+      <div>
+        <label>Цена, ₽</label>
+        <input type="number" min="0" step="1" class="price price-edit" value="${it.price}" onfocus="this.select()">
+      </div>
+      
+      <div><button class="primary add" title="Учесть в смете">+</button></div>
     </div>`;
 }
 
@@ -262,35 +253,28 @@ function bindPriceRows(){
     const qtyI = row.querySelector(".qty");
     const lenI = row.querySelector(".len");
     const priceI = row.querySelector(".price");
-    const addB = row.querySelector(".add");
     const isLine = (it.unit === "пог. м" || it.unit === "м²");
-
-    const refreshAdd = () => {
-      const q = +qtyI.value || 0;
-      const l = lenI.value === "" ? 0 : +lenI.value;
-      addB.disabled = !(q > 0 && (!isLine || l > 0));
-    };
 
     qtyI.addEventListener("input", () => {
       CART[id] = {...(CART[id]||{}), qty: +qtyI.value || 0};
       if(!CART[id].qty) delete CART[id].qty;
-      saveCart(); refreshAdd(); renderCart();
+      saveCart(); renderCart();
     });
+
     if(isLine){
       lenI.addEventListener("input", () => {
         CART[id] = {...(CART[id]||{}), len: lenI.value === "" ? undefined : +lenI.value};
         if(CART[id].len === undefined) delete CART[id].len;
-        saveCart(); refreshAdd(); renderCart();
+        saveCart(); renderCart();
       });
     }
+    
     priceI.addEventListener("input", () => {
       it.price = +priceI.value || 0;
       savePricesToCache();
       scheduleGithubSave();
       renderCart();
     });
-    addB.addEventListener("click", () => { toast("Позиция учтена"); renderCart(); });
-    refreshAdd();
   });
 }
 
@@ -309,6 +293,7 @@ function calcLine(it){
   if(isLine && len <= 0) return 0;
   return qty * len * it.price;
 }
+
 function renderCart(){
   const lines = [];
   let total = 0;
@@ -324,6 +309,7 @@ function renderCart(){
       total += sum;
     }
   }));
+  
   if(!lines.length){
     cartEl.innerHTML = `<div class="empty">Смета пуста.</div>`;
   }else{
@@ -338,6 +324,7 @@ function renderCart(){
           <button title="Удалить" data-remove="${it.id}">×</button>
         </div>
       </div>`).join("");
+      
     cartEl.querySelectorAll("[data-remove]").forEach(b => {
       b.addEventListener("click", () => {
         const id = b.dataset.remove;
@@ -422,7 +409,6 @@ renderCart();
   if(conf.repo){
     await loadPricesFromGithub();
   } else {
-    // Пробуем загрузить напрямую из файла, если репозиторий не указан
     try {
       const res = await fetch(`${GH_FILE_PATH}?t=${Date.now()}`, {cache:"no-store"});
       if(res.ok){
