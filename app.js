@@ -105,9 +105,12 @@ async function flushGithubSave(){
   try{
     let sha = null;
     try{
+      // Всегда получаем самый свежий SHA прямо перед записью
       const cur = await ghGetFile(conf);
       sha = cur ? cur.sha : null;
-    }catch(e){}
+    }catch(e){
+      console.log("Файл не найден или ошибка чтения, создаем новый.");
+    }
 
     await ghPutFile(conf, json, sha);
     lastSavedJson = json;
