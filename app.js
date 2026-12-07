@@ -115,9 +115,7 @@ function setSaveState(state, text){
 function scheduleGithubSave(){
   const conf = getGhConf();
   if (!conf.repo || !conf.token) { setSaveState("idle", "Локально (доступ к GitHub не настроен)"); return; }
-  setSaveState("pending", "Есть изменения…");
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(flushGithubSave, AUTOSAVE_DEBOUNCE_MS);
+  setSaveState("pending", "Есть несохранённые изменения. Нажмите «Сохранить цены».");
 }
 async function flushGithubSave(){
   const conf = getGhConf();
@@ -269,9 +267,11 @@ function bindPriceRows(){
     if (isCountUnit(it.unit)) {
       qtyI.addEventListener("keydown", e => { if ([".", ",", "e", "E"].includes(e.key)) e.preventDefault(); });
     }
-    priceI.addEventListener("input", () => {
+       priceI.addEventListener("input", () => {
       it.price = Math.max(0, parseFloat(String(priceI.value).replace(",", ".")) || 0);
-      savePricesToCache(); scheduleGithubSave(); renderCart();
+      savePricesToCache(); 
+      setSaveState("idle", "Есть несохранённые изменения (изменена цена).");
+      renderCart();
     });
     addB.addEventListener("click", () => {
       const q = setQty(it, (CART[it.id]?.qty || 0) + 1);
@@ -351,6 +351,13 @@ on("#btnPrint", "click", () => {
 on("#btnLoadPrices", "click", async () => {
   const ok = await loadPricesFromGithub();
   toast(ok ? "Цены загружены" : "Не удалось загрузить цены");
+});
+
+on("#btnSavePrices", "click", async () => {
+  const btn = $("#btnSavePrices");
+  if(btn) btn.disabled = true;
+  await flushGithubSave();
+  if(btn) btn.disabled = false;
 });
 
 function buildText(){
